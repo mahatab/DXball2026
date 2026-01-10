@@ -7,7 +7,7 @@
 
 Graphics_Engine::Graphics_Engine() 
     : hwnd(nullptr), hdcMem(nullptr), hbmMem(nullptr), hbmOld(nullptr), 
-      graphics(nullptr), gdiplusToken(0), width(0), height(0), animationTime(0.0f), extraLifeImage(nullptr) {
+      graphics(nullptr), gdiplusToken(0), width(0), height(0), animationTime(0.0f), extraLifeImage(nullptr), eightBallsImage(nullptr) {
 }
 
 Graphics_Engine::~Graphics_Engine() {
@@ -62,10 +62,32 @@ bool Graphics_Engine::Initialize(HWND hwnd, int width, int height) {
         }
     }
     
+    // Load eight balls image
+    imagePath = exeDir + L"\\..\\resources\\eight_balls.png";
+    eightBallsImage = Gdiplus::Image::FromFile(imagePath.c_str());
+    if (!eightBallsImage || eightBallsImage->GetLastStatus() != Ok) {
+        // Try loading from current directory
+        if (eightBallsImage) {
+            delete eightBallsImage;
+            eightBallsImage = nullptr;
+        }
+        eightBallsImage = Gdiplus::Image::FromFile(L"resources\\eight_balls.png");
+        if (!eightBallsImage || eightBallsImage->GetLastStatus() != Ok) {
+            if (eightBallsImage) {
+                delete eightBallsImage;
+                eightBallsImage = nullptr;
+            }
+        }
+    }
+    
     return true;
 }
 
 void Graphics_Engine::Shutdown() {
+    if (eightBallsImage) {
+        delete eightBallsImage;
+        eightBallsImage = nullptr;
+    }
     if (extraLifeImage) {
         delete extraLifeImage;
         extraLifeImage = nullptr;
@@ -435,6 +457,19 @@ void Graphics_Engine::DrawPowerUp(float x, float y, float size, int type) {
         // Draw image
         float imgSize = size * 1.2f; // Slightly larger than the circle
         graphics->DrawImage(extraLifeImage, x - imgSize/2, y - imgSize/2, imgSize, imgSize);
+    } else if (type == 12 && eightBallsImage) { // POWERUP_EIGHT_BALLS
+        // Draw glow effect
+        for (int i = 3; i > 0; i--) {
+            float glowSize = size * (1.0f + i * 0.3f);
+            int alpha = 60 / i;
+            Color glowColor = Color(alpha, 255, 200, 0); // Orange glow
+            SolidBrush glowBrush(glowColor);
+            graphics->FillEllipse(&glowBrush, x - glowSize/2, y - glowSize/2, glowSize, glowSize);
+        }
+        
+        // Draw image
+        float imgSize = size * 1.2f; // Slightly larger than the circle
+        graphics->DrawImage(eightBallsImage, x - imgSize/2, y - imgSize/2, imgSize, imgSize);
     } else {
         // Draw glow effect (3 layers)
         for (int i = 3; i > 0; i--) {

@@ -20,6 +20,7 @@ private:
     int width, height;
     float animationTime;
     Gdiplus::Image* extraLifeImage;
+    Gdiplus::Image* eightBallsImage;
 
 public:
     Graphics_Engine();
