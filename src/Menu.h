@@ -27,12 +27,15 @@ public:
     void Initialize();
     void NavigateUp();
     void NavigateDown();
+    void NavigateLeft();
+    void NavigateRight();
     void Select();
     void Back();
     
     MenuState GetCurrentMenu() const { return currentMenu; }
     int GetSelectedOption() const { return selectedOption; }
     const std::vector<std::string>& GetCurrentOptions() const;
+    int GetMaxLevels() const { return maxLevels; }
     
     void SetMenu(MenuState menu);
     void Reset();

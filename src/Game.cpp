@@ -95,6 +95,12 @@ void Game::UpdateMenu(float deltaTime) {
     if (input->IsKeyPressed(VK_DOWN) || input->IsKeyPressed('S')) {
         menu.NavigateDown();
     }
+    if (input->IsKeyPressed(VK_LEFT) || input->IsKeyPressed('A')) {
+        menu.NavigateLeft();
+    }
+    if (input->IsKeyPressed(VK_RIGHT) || input->IsKeyPressed('D')) {
+        menu.NavigateRight();
+    }
     if (input->IsKeyPressed(VK_RETURN) || input->IsKeyPressed(VK_SPACE)) {
         int selected = menu.GetSelectedOption();
         
@@ -241,27 +247,56 @@ void Game::RenderMenu() {
     // Draw title
     graphics->DrawText(L"DX-BALL 2026", 250, 100, 48, Color(255, 100, 200, 255));
     
-    // Draw menu options
-    const auto& options = menu.GetCurrentOptions();
     int selected = menu.GetSelectedOption();
     
-    for (size_t i = 0; i < options.size(); i++) {
-        Color color = (i == selected) ? Color(255, 255, 255, 255) : Color(255, 180, 180, 180);
-        std::wstring wtext(options[i].begin(), options[i].end());
+    // Special rendering for level select menu
+    if (menu.GetCurrentMenu() == MENU_LEVEL_SELECT) {
+        // Draw "Level Select" subtitle
+        graphics->DrawText(L"Level Select", 300, 180, 32, Color(255, 150, 200, 255));
         
-        float y = 250 + i * 40;
-        if (i == selected) {
-            // Highlight selected option
-            graphics->DrawRectangle(200, y - 5, 400, 35, Color(150, 100, 150, 255));
-            // Draw selector arrow
-            graphics->DrawText(L">", 180, y, 24, Color(255, 255, 255, 100));
+        if (selected == menu.GetMaxLevels()) {
+            // "Back" option selected
+            graphics->DrawRectangle(250, 280, 300, 80, Color(150, 100, 150, 255));
+            graphics->DrawText(L"< Back >", 330, 300, 36, Color(255, 255, 255, 255));
+        } else {
+            // Level selected - show with left/right arrows
+            std::wstring levelText = L"Level " + std::to_wstring(selected + 1);
+            
+            // Draw large level number box
+            graphics->DrawRectangle(250, 250, 300, 120, Color(150, 100, 150, 255));
+            graphics->DrawText(levelText, 290, 280, 48, Color(255, 255, 255, 255));
+            
+            // Draw navigation arrows
+            graphics->DrawText(L"<", 200, 280, 48, Color(255, 255, 255, 200));
+            graphics->DrawText(L">", 580, 280, 48, Color(255, 255, 255, 200));
         }
-        graphics->DrawText(wtext, 220, y, 24, color);
+        
+        // Draw controls hint
+        graphics->DrawText(L"Use Arrow Keys or W/S to Navigate", 200, 420, 18, Color(255, 150, 150, 150));
+        graphics->DrawText(L"Press ENTER or SPACE to Select", 210, 445, 18, Color(255, 150, 150, 150));
+        graphics->DrawText(L"Press ESC to go Back", 260, 470, 18, Color(255, 150, 150, 150));
+    } else {
+        // Normal menu rendering for main/options menus
+        const auto& options = menu.GetCurrentOptions();
+        
+        for (size_t i = 0; i < options.size(); i++) {
+            Color color = (i == selected) ? Color(255, 255, 255, 255) : Color(255, 180, 180, 180);
+            std::wstring wtext(options[i].begin(), options[i].end());
+            
+            float y = 250 + i * 40;
+            if (i == selected) {
+                // Highlight selected option
+                graphics->DrawRectangle(200, y - 5, 400, 35, Color(150, 100, 150, 255));
+                // Draw selector arrow
+                graphics->DrawText(L">", 180, y, 24, Color(255, 255, 255, 100));
+            }
+            graphics->DrawText(wtext, 220, y, 24, color);
+        }
+        
+        // Draw controls hint
+        graphics->DrawText(L"Use Arrow Keys or W/S to Navigate", 200, 450, 18, Color(255, 150, 150, 150));
+        graphics->DrawText(L"Press ENTER or SPACE to Select", 210, 475, 18, Color(255, 150, 150, 150));
     }
-    
-    // Draw controls hint
-    graphics->DrawText(L"Use Arrow Keys or W/S to Navigate", 200, 450, 18, Color(255, 150, 150, 150));
-    graphics->DrawText(L"Press ENTER or SPACE to Select", 210, 475, 18, Color(255, 150, 150, 150));
     
     // Draw high score
     std::wstring hsText = L"High Score: " + std::to_wstring(highScore);

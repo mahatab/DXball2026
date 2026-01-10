@@ -48,6 +48,32 @@ void Menu::NavigateDown() {
     }
 }
 
+void Menu::NavigateLeft() {
+    if (currentMenu == MENU_LEVEL_SELECT) {
+        // In level select, navigate through levels (0 to maxLevels-1 are levels, maxLevels is "Back")
+        if (selectedOption > 0) {
+            selectedOption--;
+        } else if (selectedOption == 0) {
+            selectedOption = maxLevels; // Go to "Back" option
+        }
+    } else {
+        NavigateUp();
+    }
+}
+
+void Menu::NavigateRight() {
+    if (currentMenu == MENU_LEVEL_SELECT) {
+        // In level select, navigate through levels
+        if (selectedOption < maxLevels) {
+            selectedOption++;
+        } else {
+            selectedOption = 0; // Wrap to Level 1
+        }
+    } else {
+        NavigateDown();
+    }
+}
+
 void Menu::Select() {
     // Selection handling is done in Game class
 }
