@@ -1,0 +1,40 @@
+#ifndef MENU_H
+#define MENU_H
+
+#include <string>
+#include <vector>
+
+enum MenuState {
+    MENU_MAIN,
+    MENU_LEVEL_SELECT,
+    MENU_HIGH_SCORES,
+    MENU_OPTIONS,
+    MENU_NONE
+};
+
+class Menu {
+private:
+    MenuState currentMenu;
+    int selectedOption;
+    std::vector<std::string> mainMenuOptions;
+    std::vector<std::string> levelSelectOptions;
+    int maxLevels;
+    
+public:
+    Menu();
+    
+    void Initialize();
+    void NavigateUp();
+    void NavigateDown();
+    void Select();
+    void Back();
+    
+    MenuState GetCurrentMenu() const { return currentMenu; }
+    int GetSelectedOption() const { return selectedOption; }
+    const std::vector<std::string>& GetCurrentOptions() const;
+    
+    void SetMenu(MenuState menu);
+    void Reset();
+};
+
+#endif // MENU_H
