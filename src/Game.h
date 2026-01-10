@@ -42,6 +42,9 @@ private:
     int lives;
     int score;
     int highScore;
+    int resolutionIndex;
+    int gameWidth;
+    int gameHeight;
     
     float ballLaunchDelay;
     bool ballLaunched;
@@ -101,6 +104,10 @@ private:
     
     void LoadHighScore();
     void SaveHighScore();
+    void SaveSettings();
+    void LoadSettings();
+    int GetResolutionIndex() const { return resolutionIndex; }
+    void GetResolution(int& width, int& height) const;
 };
 
 #endif // GAME_H

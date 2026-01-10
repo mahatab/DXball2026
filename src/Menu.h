@@ -18,6 +18,7 @@ private:
     int selectedOption;
     std::vector<std::string> mainMenuOptions;
     std::vector<std::string> levelSelectOptions;
+    std::vector<std::string> optionsMenuOptions;
     int maxLevels;
     
 public:

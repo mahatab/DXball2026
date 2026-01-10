@@ -12,10 +12,13 @@ private:
     std::string levelName;
     int totalBricks;
     int destructibleBricks;
+    float gameWidth;
+    float gameHeight;
     
 public:
     Level();
     
+    void SetGameDimensions(float width, float height);
     void LoadLevel(int number);
     void GenerateLevel(int number);
     void Clear();

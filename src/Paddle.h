@@ -12,11 +12,12 @@ private:
     bool hasLaser;
     bool canCatch;
     float laserCooldown;
+    float maxX; // Game area width boundary
     
 public:
     Paddle();
     
-    void Initialize(float startX, float startY, float w, float h);
+    void Initialize(float startX, float startY, float w, float h, float gameWidth = 800);
     void Update(float deltaTime);
     void MoveLeft(float deltaTime);
     void MoveRight(float deltaTime);

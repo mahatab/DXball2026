@@ -6,7 +6,8 @@
 
 Game::Game() 
     : graphics(nullptr), input(nullptr), audio(nullptr), hwnd(nullptr),
-      state(STATE_MENU), currentLevel(1), lives(INITIAL_LIVES), score(0), highScore(0),
+      state(STATE_MENU), currentLevel(1), lives(INITIAL_LIVES), score(0), highScore(0), resolutionIndex(0),
+      gameWidth(800), gameHeight(600),
       ballLaunchDelay(0), ballLaunched(false), levelCompleteTimer(0), gameOverTimer(0),
       doublePointsTimer(0), fallingBricksActive(false) {
 }
@@ -21,8 +22,15 @@ bool Game::Initialize(HWND hwnd, Graphics_Engine* gfx, Input* inp, Audio* aud) {
     this->input = inp;
     this->audio = aud;
     
+    // Get window size for dynamic scaling
+    RECT rect;
+    GetClientRect(hwnd, &rect);
+    gameWidth = rect.right - rect.left;
+    gameHeight = rect.bottom - rect.top;
+    
     menu.Initialize();
     LoadHighScore();
+    LoadSettings();
     
     return true;
 }
@@ -114,6 +122,14 @@ void Game::UpdateMenu(float deltaTime) {
             } else {
                 currentLevel = selected + 1;
                 StartGame();
+            }
+        } else if (menu.GetCurrentMenu() == MENU_OPTIONS) {
+            if (selected >= 0 && selected <= 3) { // Resolution options
+                resolutionIndex = selected;
+                SaveSettings();
+                MessageBox(hwnd, L"Resolution saved! Please restart the game for changes to take effect.", L"Resolution Changed", MB_OK | MB_ICONINFORMATION);
+            } else if (selected == 4) { // Back option
+                menu.Back();
             }
         }
     }
@@ -788,7 +804,7 @@ void Game::SpawnPowerUp(float x, float y, int type) {
 
 void Game::AddBall(float x, float y, float angle) {
     Ball ball;
-    ball.Initialize(x, y, 8, BALL_SPEED);
+    ball.Initialize(x, y, 8, BALL_SPEED, gameWidth, gameHeight);
     ball.Launch(angle);
     balls.push_back(ball);
 }
@@ -803,16 +819,17 @@ void Game::StartGame() {
 
 void Game::StartLevel(int levelNum) {
     currentLevel = levelNum;
+    level.SetGameDimensions(gameWidth, gameHeight);
     level.LoadLevel(levelNum);
     
     // Reset paddle
-    paddle.Initialize(GAME_AREA_WIDTH / 2 - 50, GAME_AREA_HEIGHT - 50, 100, 15);
+    paddle.Initialize(gameWidth / 2 - 50, gameHeight - 50, 100, 15, gameWidth);
     paddle.ResetPowerUps();
     
     // Reset balls
     balls.clear();
     Ball ball;
-    ball.Initialize(GAME_AREA_WIDTH / 2, GAME_AREA_HEIGHT - 70, 8, BALL_SPEED);
+    ball.Initialize(gameWidth / 2, gameHeight - 70, 8, BALL_SPEED, gameWidth, gameHeight);
     ball.Catch(paddle.GetX(), paddle.GetWidth(), paddle.GetY());
     balls.push_back(ball);
     
@@ -848,13 +865,13 @@ void Game::LoseLife() {
         GameOver();
     } else {
         // Reset paddle to center
-        float paddleCenterX = (GAME_AREA_WIDTH - paddle.GetWidth()) / 2.0f;
+        float paddleCenterX = (gameWidth - paddle.GetWidth()) / 2.0f;
         paddle.SetX(paddleCenterX);
         
         // Reset ball
         balls.clear();
         Ball ball;
-        ball.Initialize(GAME_AREA_WIDTH / 2, GAME_AREA_HEIGHT - 70, 8, BALL_SPEED);
+        ball.Initialize(gameWidth / 2, gameHeight - 70, 8, BALL_SPEED, gameWidth, gameHeight);
         ball.Catch(paddle.GetX(), paddle.GetWidth(), paddle.GetY());
         balls.push_back(ball);
         
@@ -904,5 +921,36 @@ void Game::SaveHighScore() {
     if (file.is_open()) {
         file << highScore;
         file.close();
+    }
+}
+
+void Game::SaveSettings() {
+    std::ofstream file("settings.dat");
+    if (file.is_open()) {
+        file << resolutionIndex;
+        file.close();
+    }
+}
+
+void Game::LoadSettings() {
+    std::ifstream file("settings.dat");
+    if (file.is_open()) {
+        file >> resolutionIndex;
+        file.close();
+        if (resolutionIndex < 0 || resolutionIndex > 3) {
+            resolutionIndex = 0;
+        }
+    } else {
+        resolutionIndex = 0;
+    }
+}
+
+void Game::GetResolution(int& width, int& height) const {
+    switch (resolutionIndex) {
+        case 0: width = 800; height = 600; break;
+        case 1: width = 1280; height = 800; break;
+        case 2: width = 1600; height = 900; break;
+        case 3: width = 1920; height = 1080; break;
+        default: width = 800; height = 600; break;
     }
 }

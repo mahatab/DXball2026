@@ -4,15 +4,16 @@
 
 Paddle::Paddle() 
     : x(0), y(0), width(100), height(15), speed(PADDLE_SPEED), 
-      normalWidth(100), hasLaser(false), canCatch(false), laserCooldown(0) {
+      normalWidth(100), hasLaser(false), canCatch(false), laserCooldown(0), maxX(800) {
 }
 
-void Paddle::Initialize(float startX, float startY, float w, float h) {
+void Paddle::Initialize(float startX, float startY, float w, float h, float gameWidth) {
     x = startX;
     y = startY;
     width = w;
     height = h;
     normalWidth = w;
+    maxX = gameWidth;
     hasLaser = false;
     canCatch = false;
     laserCooldown = 0;
@@ -25,7 +26,7 @@ void Paddle::Update(float deltaTime) {
     
     // Keep paddle in bounds
     if (x < 0) x = 0;
-    if (x + width > GAME_AREA_WIDTH) x = GAME_AREA_WIDTH - width;
+    if (x + width > maxX) x = maxX - width;
 }
 
 void Paddle::MoveLeft(float deltaTime) {
@@ -35,13 +36,13 @@ void Paddle::MoveLeft(float deltaTime) {
 
 void Paddle::MoveRight(float deltaTime) {
     x += speed * deltaTime * 60.0f;
-    if (x + width > GAME_AREA_WIDTH) x = GAME_AREA_WIDTH - width;
+    if (x + width > maxX) x = maxX - width;
 }
 
 void Paddle::MoveTo(float posX) {
     x = posX - width / 2.0f;
     if (x < 0) x = 0;
-    if (x + width > GAME_AREA_WIDTH) x = GAME_AREA_WIDTH - width;
+    if (x + width > maxX) x = maxX - width;
 }
 
 void Paddle::Expand() {

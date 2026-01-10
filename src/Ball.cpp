@@ -8,12 +8,12 @@
 
 Ball::Ball() 
     : x(0), y(0), vx(0), vy(0), radius(8), speed(BALL_SPEED), normalRadius(8),
-      active(false), caught(false), catchOffsetX(0),
+      active(false), caught(false), catchOffsetX(0), maxX(800), maxY(600),
       brickThru(false), fireball(false), gravityBall(false),
       brickThruTimer(0), fireballTimer(0), gravityTimer(0) {
 }
 
-void Ball::Initialize(float startX, float startY, float r, float s) {
+void Ball::Initialize(float startX, float startY, float r, float s, float gameWidth, float gameHeight) {
     x = startX;
     y = startY;
     radius = r;
@@ -23,6 +23,8 @@ void Ball::Initialize(float startX, float startY, float r, float s) {
     vy = 0;
     active = true;
     caught = false;
+    maxX = gameWidth;
+    maxY = gameHeight;
     brickThru = false;
     fireball = false;
     gravityBall = false;
@@ -87,8 +89,8 @@ void Ball::Update(float deltaTime) {
         x = radius;
         vx = fabs(vx); // Make it positive (bounce right)
     }
-    if (x + radius > GAME_AREA_WIDTH) {
-        x = GAME_AREA_WIDTH - radius;
+    if (x + radius > maxX) {
+        x = maxX - radius;
         vx = -fabs(vx); // Make it negative (bounce left)
     }
     
@@ -99,7 +101,7 @@ void Ball::Update(float deltaTime) {
     }
     
     // Ball falls below screen (handled by game class)
-    if (y - radius > GAME_AREA_HEIGHT) {
+    if (y - radius > maxY) {
         active = false;
     }
 }

@@ -3,9 +3,15 @@
 #include <cmath>
 #include <cstdlib>
 #include <ctime>
+#include <cstring>
 
-Level::Level() : levelNumber(0), totalBricks(0), destructibleBricks(0) {
+Level::Level() : levelNumber(0), totalBricks(0), destructibleBricks(0), gameWidth(800), gameHeight(600) {
     srand((unsigned)time(nullptr));
+}
+
+void Level::SetGameDimensions(float width, float height) {
+    gameWidth = width;
+    gameHeight = height;
 }
 
 void Level::LoadLevel(int number) {
@@ -113,16 +119,18 @@ int Level::GetDestructibleBrickCount() const {
 
 // Pattern 1: Simple rows
 void Level::CreatePattern1() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    // Calculate brick dimensions based on game area
+    int cols = 13; // Target number of columns
+    float margin = 40;
     float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
     int rows = 6;
-    int cols = 12;
     
     for (int row = 0; row < rows; row++) {
         for (int col = 0; col < cols; col++) {
             Brick brick;
-            float x = 40 + col * (brickWidth + spacing);
+            float x = margin + col * (brickWidth + spacing);
             float y = 50 + row * (brickHeight + spacing);
             brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
             bricks.push_back(brick);
@@ -132,16 +140,18 @@ void Level::CreatePattern1() {
 
 // Pattern 2: Pyramid
 void Level::CreatePattern2() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    int cols = 13;
+    float margin = 40;
     float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
     int maxRows = 10;
     
     for (int row = 0; row < maxRows; row++) {
-        int cols = 12 - row;
-        for (int col = 0; col < cols; col++) {
+        int rowCols = cols - row;
+        for (int col = 0; col < rowCols; col++) {
             Brick brick;
-            float x = 40 + (row * (brickWidth + spacing) / 2) + col * (brickWidth + spacing);
+            float x = margin + (row * (brickWidth + spacing) / 2) + col * (brickWidth + spacing);
             float y = 50 + row * (brickHeight + spacing);
             brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
             bricks.push_back(brick);
@@ -151,17 +161,18 @@ void Level::CreatePattern2() {
 
 // Pattern 3: Checkerboard
 void Level::CreatePattern3() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    int cols = 13;
+    float margin = 40;
     float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
     int rows = 8;
-    int cols = 12;
     
     for (int row = 0; row < rows; row++) {
         for (int col = 0; col < cols; col++) {
             if ((row + col) % 2 == 0) {
                 Brick brick;
-                float x = 40 + col * (brickWidth + spacing);
+                float x = margin + col * (brickWidth + spacing);
                 float y = 50 + row * (brickHeight + spacing);
                 brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
                 bricks.push_back(brick);
@@ -172,20 +183,22 @@ void Level::CreatePattern3() {
 
 // Pattern 4: Diamond
 void Level::CreatePattern4() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    int cols = 13;
+    float margin = 40;
     float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
     int centerRow = 5;
-    int centerCol = 6;
+    int centerCol = cols / 2;
     int size = 6;
     
     for (int row = 0; row < 11; row++) {
-        for (int col = 0; col < 12; col++) {
+        for (int col = 0; col < cols; col++) {
             int dr = abs(row - centerRow);
             int dc = abs(col - centerCol);
             if (dr + dc <= size) {
                 Brick brick;
-                float x = 40 + col * (brickWidth + spacing);
+                float x = margin + col * (brickWidth + spacing);
                 float y = 50 + row * (brickHeight + spacing);
                 brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
                 bricks.push_back(brick);
@@ -196,17 +209,19 @@ void Level::CreatePattern4() {
 
 // Pattern 5: Circles
 void Level::CreatePattern5() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    int cols = 13;
+    float margin = 40;
     float spacing = 2;
-    float centerX = 400;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
+    float centerX = gameWidth / 2;
     float centerY = 150;
     float radius1 = 100;
     float radius2 = 180;
     
     for (int row = 0; row < 10; row++) {
-        for (int col = 0; col < 12; col++) {
-            float x = 40 + col * (brickWidth + spacing);
+        for (int col = 0; col < cols; col++) {
+            float x = margin + col * (brickWidth + spacing);
             float y = 50 + row * (brickHeight + spacing);
             float bx = x + brickWidth / 2;
             float by = y + brickHeight / 2;
@@ -223,14 +238,16 @@ void Level::CreatePattern5() {
 
 // Pattern 6: Walls
 void Level::CreatePattern6() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    int cols = 13;
+    float margin = 40;
     float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
     
     // Left wall
     for (int row = 0; row < 12; row++) {
         Brick brick;
-        float x = 40;
+        float x = margin;
         float y = 50 + row * (brickHeight + spacing);
         brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
         bricks.push_back(brick);
@@ -239,7 +256,7 @@ void Level::CreatePattern6() {
     // Right wall
     for (int row = 0; row < 12; row++) {
         Brick brick;
-        float x = 700;
+        float x = margin + (cols - 1) * (brickWidth + spacing);
         float y = 50 + row * (brickHeight + spacing);
         brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
         bricks.push_back(brick);
@@ -247,7 +264,7 @@ void Level::CreatePattern6() {
     
     // Center blocks
     for (int row = 2; row < 10; row++) {
-        for (int col = 3; col < 9; col++) {
+        for (int col = cols/4; col < cols*3/4; col++) {
             if (row % 2 == 0 || col % 2 == 1) {
                 Brick brick;
                 float x = 40 + col * (brickWidth + spacing);
@@ -261,27 +278,29 @@ void Level::CreatePattern6() {
 
 // Pattern 7: Complex mixed
 void Level::CreatePattern7() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    int cols = 13;
+    float margin = 40;
     float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
     
     // Create multiple small formations
     for (int row = 0; row < 10; row++) {
-        for (int col = 0; col < 12; col++) {
+        for (int col = 0; col < cols; col++) {
             bool create = false;
             
             // Cross pattern
-            if (col == 6 || row == 5) create = true;
+            if (col == cols/2 || row == 5) create = true;
             
             // Corners
-            if ((row < 2 && col < 2) || (row < 2 && col > 9) ||
-                (row > 7 && col < 2) || (row > 7 && col > 9)) {
+            if ((row < 2 && col < 2) || (row < 2 && col > cols-3) ||
+                (row > 7 && col < 2) || (row > 7 && col > cols-3)) {
                 create = true;
             }
             
             if (create) {
                 Brick brick;
-                float x = 40 + col * (brickWidth + spacing);
+                float x = margin + col * (brickWidth + spacing);
                 float y = 50 + row * (brickHeight + spacing);
                 brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
                 bricks.push_back(brick);
@@ -292,28 +311,28 @@ void Level::CreatePattern7() {
 
 // Pattern 8: Spiral
 void Level::CreatePattern8() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    int cols = 13;
+    float margin = 40;
     float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
     
-    int pattern[10][12] = {
-        {1,1,1,1,1,1,1,1,1,1,1,1},
-        {0,0,0,0,0,0,0,0,0,0,0,1},
-        {0,1,1,1,1,1,1,1,1,1,0,1},
-        {0,1,0,0,0,0,0,0,0,1,0,1},
-        {0,1,0,1,1,1,1,1,0,1,0,1},
-        {0,1,0,1,0,0,0,1,0,1,0,1},
-        {0,1,0,1,1,1,0,1,0,1,0,1},
-        {0,1,0,0,0,0,0,1,0,1,0,1},
-        {0,1,1,1,1,1,1,1,0,1,0,1},
-        {0,0,0,0,0,0,0,0,0,1,1,1}
-    };
-    
+    // Create a simple rectangular spiral
     for (int row = 0; row < 10; row++) {
-        for (int col = 0; col < 12; col++) {
-            if (pattern[row][col] == 1) {
+        for (int col = 0; col < cols; col++) {
+            bool create = false;
+            
+            // Outer border
+            if (row == 0 || row == 9 || col == 0 || col == cols-1) create = true;
+            // Inner rectangles
+            if (row >= 2 && row <= 7 && (col == 2 || col == cols-3)) create = true;
+            if ((row == 2 || row == 7) && col >= 2 && col <= cols-3) create = true;
+            // Innermost
+            if (row >= 4 && row <= 5 && col >= 4 && col <= cols-5) create = true;
+            
+            if (create) {
                 Brick brick;
-                float x = 40 + col * (brickWidth + spacing);
+                float x = margin + col * (brickWidth + spacing);
                 float y = 50 + row * (brickHeight + spacing);
                 brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
                 bricks.push_back(brick);
@@ -324,24 +343,26 @@ void Level::CreatePattern8() {
 
 // Pattern 9: Cross
 void Level::CreatePattern9() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    int cols = 13;
+    float margin = 40;
     float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
     
     for (int row = 0; row < 10; row++) {
-        for (int col = 0; col < 12; col++) {
-            // Vertical line
-            if (col == 3 || col == 8) {
+        for (int col = 0; col < cols; col++) {
+            // Vertical lines
+            if (col == cols/4 || col == cols*3/4) {
                 Brick brick;
-                float x = 40 + col * (brickWidth + spacing);
+                float x = margin + col * (brickWidth + spacing);
                 float y = 50 + row * (brickHeight + spacing);
                 brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
                 bricks.push_back(brick);
             }
-            // Horizontal line
+            // Horizontal lines
             if (row == 3 || row == 6) {
                 Brick brick;
-                float x = 40 + col * (brickWidth + spacing);
+                float x = margin + col * (brickWidth + spacing);
                 float y = 50 + row * (brickHeight + spacing);
                 brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
                 bricks.push_back(brick);
@@ -352,15 +373,17 @@ void Level::CreatePattern9() {
 
 // Pattern 10: Random chaos
 void Level::CreatePattern10() {
-    float brickWidth = 60;
-    float brickHeight = 20;
+    int cols = 13;
+    float margin = 40;
     float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
     
     for (int row = 0; row < 10; row++) {
-        for (int col = 0; col < 12; col++) {
+        for (int col = 0; col < cols; col++) {
             if (rand() % 100 < 60) { // 60% chance
                 Brick brick;
-                float x = 40 + col * (brickWidth + spacing);
+                float x = margin + col * (brickWidth + spacing);
                 float y = 50 + row * (brickHeight + spacing);
                 brick.Initialize(x, y, brickWidth, brickHeight, BRICK_STANDARD);
                 bricks.push_back(brick);

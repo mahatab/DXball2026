@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <fstream>
 #include "Game.h"
 #include "Graphics.h"
 #include "Input.h"
@@ -16,16 +17,22 @@ Game* g_game = nullptr;
 bool g_running = true;
 LARGE_INTEGER g_frequency;
 LARGE_INTEGER g_lastTime;
+int g_windowWidth = WINDOW_WIDTH;
+int g_windowHeight = WINDOW_HEIGHT;
 
 // Forward declarations
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam);
 bool InitializeWindow(HINSTANCE hInstance, int nCmdShow);
 void GameLoop();
 void Cleanup();
+void LoadResolutionSettings();
 
 // Windows entry point
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
     g_hInstance = hInstance;
+    
+    // Load resolution settings
+    LoadResolutionSettings();
     
     // Initialize window
     if (!InitializeWindow(hInstance, nCmdShow)) {
@@ -35,7 +42,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
     
     // Initialize graphics
     g_graphics = new Graphics_Engine();
-    if (!g_graphics->Initialize(g_hwnd, WINDOW_WIDTH, WINDOW_HEIGHT)) {
+    if (!g_graphics->Initialize(g_hwnd, g_windowWidth, g_windowHeight)) {
         MessageBox(nullptr, L"Failed to initialize graphics!", L"Error", MB_ICONERROR);
         Cleanup();
         return 1;
@@ -91,7 +98,7 @@ bool InitializeWindow(HINSTANCE hInstance, int nCmdShow) {
     }
     
     // Calculate window size including borders
-    RECT rect = { 0, 0, WINDOW_WIDTH, WINDOW_HEIGHT };
+    RECT rect = { 0, 0, g_windowWidth, g_windowHeight };
     AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
     
     int windowWidth = rect.right - rect.left;
@@ -287,4 +294,25 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
     }
     
     return DefWindowProc(hwnd, uMsg, wParam, lParam);
+}
+
+void LoadResolutionSettings() {
+    std::ifstream file("settings.dat");
+    int resolutionIndex = 0;
+    
+    if (file.is_open()) {
+        file >> resolutionIndex;
+        file.close();
+        if (resolutionIndex < 0 || resolutionIndex > 3) {
+            resolutionIndex = 0;
+        }
+    }
+    
+    switch (resolutionIndex) {
+        case 0: g_windowWidth = 800; g_windowHeight = 600; break;
+        case 1: g_windowWidth = 1280; g_windowHeight = 800; break;
+        case 2: g_windowWidth = 1600; g_windowHeight = 900; break;
+        case 3: g_windowWidth = 1920; g_windowHeight = 1080; break;
+        default: g_windowWidth = 800; g_windowHeight = 600; break;
+    }
 }

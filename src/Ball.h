@@ -13,6 +13,7 @@ private:
     bool active;
     bool caught;
     float catchOffsetX;
+    float maxX, maxY; // Game area boundaries
     
     // Ball effect modifiers
     bool brickThru;
@@ -25,7 +26,7 @@ private:
 public:
     Ball();
     
-    void Initialize(float startX, float startY, float r, float s);
+    void Initialize(float startX, float startY, float r, float s, float gameWidth = 800, float gameHeight = 600);
     void Update(float deltaTime);
     void Launch(float angle);
     void SetVelocity(float velocityX, float velocityY);

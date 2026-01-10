@@ -19,6 +19,15 @@ void Menu::Initialize() {
     }
     levelSelectOptions.push_back("Back");
     
+    // Options menu will be updated dynamically
+    optionsMenuOptions = {
+        "800x600",
+        "1280x800",
+        "1600x900",
+        "1920x1080",
+        "Back"
+    };
+    
     currentMenu = MENU_MAIN;
     selectedOption = 0;
 }
@@ -56,6 +65,8 @@ const std::vector<std::string>& Menu::GetCurrentOptions() const {
             return mainMenuOptions;
         case MENU_LEVEL_SELECT:
             return levelSelectOptions;
+        case MENU_OPTIONS:
+            return optionsMenuOptions;
         default:
             return mainMenuOptions;
     }
