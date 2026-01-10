@@ -117,11 +117,14 @@ void Game::UpdateMenu(float deltaTime) {
                     break;
             }
         } else if (menu.GetCurrentMenu() == MENU_LEVEL_SELECT) {
-            if (selected == MAX_LEVELS) { // Back option
+            if (selected == MAX_LEVELS) { // Back option (index 50 for 50 levels)
                 menu.Back();
             } else {
-                currentLevel = selected + 1;
-                StartGame();
+                // Start at the selected level
+                lives = INITIAL_LIVES;
+                score = 0;
+                state = STATE_PLAYING;
+                StartLevel(selected + 1);
             }
         } else if (menu.GetCurrentMenu() == MENU_OPTIONS) {
             if (selected >= 0 && selected <= 3) { // Resolution options
