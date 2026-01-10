@@ -35,7 +35,7 @@ public:
     void DrawText(const std::wstring& text, float x, float y, int size, Color color);
     void DrawLine(float x1, float y1, float x2, float y2, Color color, float width = 1.0f);
     void DrawGradientRect(float x, float y, float width, float height, Color color1, Color color2);
-    void DrawBrick(float x, float y, float width, float height, int type, int hits);
+    void DrawBrick(float x, float y, float width, float height, int type, int hits, int powerUpType = 0);
     void DrawPaddle(float x, float y, float width, float height, bool hasLaser);
     void DrawBall(float x, float y, float radius);
     void DrawPowerUp(float x, float y, float size, int type);

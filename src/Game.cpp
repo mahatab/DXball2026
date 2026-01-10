@@ -254,7 +254,7 @@ void Game::RenderPlaying() {
     for (const auto& brick : level.GetBricks()) {
         if (!brick.IsDestroyed()) {
             graphics->DrawBrick(brick.GetX(), brick.GetY(), brick.GetWidth(), brick.GetHeight(),
-                              brick.GetType(), brick.GetHits());
+                              brick.GetType(), brick.GetHits(), brick.GetPowerUpType());
         }
     }
     
@@ -847,6 +847,10 @@ void Game::LoseLife() {
     if (lives <= 0) {
         GameOver();
     } else {
+        // Reset paddle to center
+        float paddleCenterX = (GAME_AREA_WIDTH - paddle.GetWidth()) / 2.0f;
+        paddle.SetX(paddleCenterX);
+        
         // Reset ball
         balls.clear();
         Ball ball;

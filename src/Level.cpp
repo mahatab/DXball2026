@@ -64,44 +64,33 @@ void Level::GenerateLevel(int number) {
         }
     }
     
-    // Add power-up bricks randomly with proper spawn probabilities
-    int powerUpCount = 3 + (number / 10);
-    for (int i = 0; i < powerUpCount && i < (int)bricks.size(); i++) {
-        int idx = rand() % bricks.size();
-        if (bricks[idx].GetType() == BRICK_STANDARD) {
-            // Weighted random selection based on DX-Ball spawn rates
-            int roll = rand() % 100;
-            int powerUpType = POWERUP_NONE;
-            
-            // Cumulative probability distribution
-            if (roll < 10) powerUpType = POWERUP_KILL_PADDLE;          // 10%
-            else if (roll < 18) powerUpType = POWERUP_FAST_BALL;       // 8%
-            else if (roll < 26) powerUpType = POWERUP_SHRINK_BALL;     // 8%
-            else if (roll < 34) powerUpType = POWERUP_SUPER_SHRINK;    // 8%
-            else if (roll < 42) powerUpType = POWERUP_FALLING_BRICKS;  // 8%
-            else if (roll < 46) powerUpType = POWERUP_SLOW_BALL;       // 4%
-            else if (roll < 50) powerUpType = POWERUP_MEGA_BALL;       // 4%
-            else if (roll < 54) powerUpType = POWERUP_SPLIT_BALL;      // 4%
-            else if (roll < 58) powerUpType = POWERUP_GRAB_PADDLE;     // 4%
-            else if (roll < 62) powerUpType = POWERUP_EXPAND_PADDLE;   // 4%
-            else if (roll < 66) powerUpType = POWERUP_SHRINK_PADDLE;   // 4%
-            else if (roll < 70) powerUpType = POWERUP_ZAP_BRICKS;      // 4%
-            else if (roll < 74) powerUpType = POWERUP_EXPAND_EXPLODING;// 4%
-            else if (roll < 78) powerUpType = POWERUP_EXPLODE;         // 4%
-            else if (roll < 81) powerUpType = POWERUP_GRAVITY_BALL;    // 3%
-            else if (roll < 83) powerUpType = POWERUP_DOUBLE_POINTS;   // 2%
-            else if (roll < 85) powerUpType = POWERUP_BRICK_THRU;      // 2%
-            else if (roll < 87) powerUpType = POWERUP_FIREBALL;        // 2%
-            else if (roll < 89) powerUpType = POWERUP_EIGHT_BALLS;     // 2%
-            else if (roll < 91) powerUpType = POWERUP_LASER_PADDLE;    // 2%
-            else if (roll < 93) powerUpType = POWERUP_LIGHTNING;       // 2%
-            else if (roll < 93.2f) powerUpType = POWERUP_EXTRA_LIFE;   // 0.2%
-            else if (roll < 93.4f) powerUpType = POWERUP_LEVEL_WARP;   // 0.2%
-            else powerUpType = POWERUP_EXPAND_PADDLE;                  // Remaining
-            
-            bricks[idx].Initialize(bricks[idx].GetX(), bricks[idx].GetY(), 
-                                 bricks[idx].GetWidth(), bricks[idx].GetHeight(), 
-                                 BRICK_POWERUP, powerUpType);
+    // Add all 27 power-ups systematically - one of each type per level
+    int allPowerUps[] = {
+        POWERUP_KILL_PADDLE, POWERUP_EXTRA_LIFE, POWERUP_LEVEL_WARP, POWERUP_DOUBLE_POINTS,
+        POWERUP_BRICK_THRU, POWERUP_FIREBALL, POWERUP_FAST_BALL, POWERUP_SLOW_BALL,
+        POWERUP_SHRINK_BALL, POWERUP_MEGA_BALL, POWERUP_SPLIT_BALL, POWERUP_EIGHT_BALLS,
+        POWERUP_GRAVITY_BALL, POWERUP_GRAB_PADDLE, POWERUP_LASER_PADDLE, POWERUP_EXPAND_PADDLE,
+        POWERUP_SHRINK_PADDLE, POWERUP_SUPER_SHRINK, POWERUP_FALLING_BRICKS, POWERUP_ZAP_BRICKS,
+        POWERUP_EXPAND_EXPLODING, POWERUP_EXPLODE, POWERUP_LIGHTNING
+    };
+    
+    int totalPowerUps = 23; // Total unique power-ups
+    int powerUpsAdded = 0;
+    
+    // Ensure we have enough bricks
+    if ((int)bricks.size() >= totalPowerUps) {
+        // Assign one brick per power-up type
+        for (int i = 0; i < totalPowerUps; i++) {
+            // Find a standard brick that hasn't been converted yet
+            for (size_t j = 0; j < bricks.size(); j++) {
+                if (bricks[j].GetType() == BRICK_STANDARD && bricks[j].GetPowerUpType() == POWERUP_NONE) {
+                    bricks[j].Initialize(bricks[j].GetX(), bricks[j].GetY(), 
+                                       bricks[j].GetWidth(), bricks[j].GetHeight(), 
+                                       BRICK_POWERUP, allPowerUps[i]);
+                    powerUpsAdded++;
+                    break;
+                }
+            }
         }
     }
 }

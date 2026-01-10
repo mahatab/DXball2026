@@ -126,8 +126,10 @@ void Ball::SetVelocity(float velocityX, float velocityY) {
 
 void Ball::Catch(float paddleX, float paddleWidth, float paddleY) {
     caught = true;
-    catchOffsetX = x - (paddleX + paddleWidth / 2.0f);
-    // Position ball on top of paddle
+    float paddleCenter = paddleX + paddleWidth / 2.0f;
+    catchOffsetX = x - paddleCenter;
+    // Position ball on paddle
+    x = paddleCenter + catchOffsetX;
     y = paddleY - radius;
     vx = 0;
     vy = 0;

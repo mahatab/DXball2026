@@ -1,4 +1,5 @@
 #include "Graphics.h"
+#include "resource.h"
 #include <algorithm>
 
 #pragma comment(lib, "gdiplus.lib")
@@ -109,7 +110,7 @@ void Graphics_Engine::DrawGradientRect(float x, float y, float w, float h, Color
     graphics->FillRectangle(&brush, x, y, w, h);
 }
 
-void Graphics_Engine::DrawBrick(float x, float y, float w, float h, int type, int hits) {
+void Graphics_Engine::DrawBrick(float x, float y, float w, float h, int type, int hits, int powerUpType) {
     Color colors[] = {
         Color(0, 0, 0),              // NONE
         Color(255, 80, 120, 255),    // STANDARD (blue)
@@ -117,12 +118,46 @@ void Graphics_Engine::DrawBrick(float x, float y, float w, float h, int type, in
         Color(255, 255, 80, 80),     // TRIPLE (red)
         Color(255, 100, 100, 100),   // INDESTRUCTIBLE (gray)
         Color(255, 255, 100, 255),   // EXPLOSIVE (purple)
-        Color(255, 80, 255, 80)      // POWERUP (green)
+        Color(255, 80, 255, 80)      // POWERUP (green) - default
+    };
+    
+    // Power-up specific colors (27 unique colors)
+    Color powerUpColors[] = {
+        Color(255, 200, 200, 200),   // 0: NONE
+        Color(255, 150, 0, 0),       // 1: KILL_PADDLE (dark red)
+        Color(255, 0, 255, 100),     // 2: EXTRA_LIFE (cyan)
+        Color(255, 255, 0, 255),     // 3: LEVEL_WARP (magenta)
+        Color(255, 255, 215, 0),     // 4: DOUBLE_POINTS (gold)
+        Color(255, 100, 255, 255),   // 5: BRICK_THRU (light blue)
+        Color(255, 255, 69, 0),      // 6: FIREBALL (orange-red)
+        Color(255, 255, 100, 100),   // 7: FAST_BALL (light red)
+        Color(255, 100, 100, 255),   // 8: SLOW_BALL (light blue)
+        Color(255, 200, 150, 255),   // 9: SHRINK_BALL (lavender)
+        Color(255, 0, 255, 0),       // 10: MEGA_BALL (lime)
+        Color(255, 255, 255, 100),   // 11: SPLIT_BALL (light yellow)
+        Color(255, 255, 200, 0),     // 12: EIGHT_BALLS (orange)
+        Color(255, 128, 0, 128),     // 13: GRAVITY_BALL (purple)
+        Color(255, 0, 200, 100),     // 14: GRAB_PADDLE (teal)
+        Color(255, 255, 0, 0),       // 15: LASER_PADDLE (red)
+        Color(255, 50, 255, 50),     // 16: EXPAND_PADDLE (bright green)
+        Color(255, 255, 150, 150),   // 17: SHRINK_PADDLE (pink)
+        Color(255, 150, 100, 100),   // 18: SUPER_SHRINK (dull red)
+        Color(255, 100, 50, 150),    // 19: FALLING_BRICKS (purple-brown)
+        Color(255, 255, 255, 255),   // 20: ZAP_BRICKS (white)
+        Color(255, 200, 100, 255),   // 21: EXPAND_EXPLODING (violet)
+        Color(255, 255, 50, 50),     // 22: EXPLODE (bright red)
+        Color(255, 200, 200, 255)    // 23: LIGHTNING (light purple)
     };
     
     if (type < 0 || type >= 7) type = 1;
     
     Color mainColor = colors[type];
+    
+    // Use power-up specific color for BRICK_POWERUP type
+    if (type == BRICK_POWERUP && powerUpType > 0 && powerUpType < 24) {
+        mainColor = powerUpColors[powerUpType];
+    }
+    
     Color darkColor = Color(255, 
         (std::max)(0, (int)mainColor.GetR() - 40),
         (std::max)(0, (int)mainColor.GetG() - 40),
