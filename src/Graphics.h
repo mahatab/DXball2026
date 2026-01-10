@@ -19,6 +19,7 @@ private:
     ULONG_PTR gdiplusToken;
     int width, height;
     float animationTime;
+    Gdiplus::Image* extraLifeImage;
 
 public:
     Graphics_Engine();

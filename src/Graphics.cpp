@@ -7,7 +7,7 @@
 
 Graphics_Engine::Graphics_Engine() 
     : hwnd(nullptr), hdcMem(nullptr), hbmMem(nullptr), hbmOld(nullptr), 
-      graphics(nullptr), gdiplusToken(0), width(0), height(0), animationTime(0.0f) {
+      graphics(nullptr), gdiplusToken(0), width(0), height(0), animationTime(0.0f), extraLifeImage(nullptr) {
 }
 
 Graphics_Engine::~Graphics_Engine() {
@@ -34,10 +34,42 @@ bool Graphics_Engine::Initialize(HWND hwnd, int width, int height) {
     graphics->SetSmoothingMode(SmoothingModeAntiAlias);
     graphics->SetTextRenderingHint(TextRenderingHintAntiAlias);
     
+    // Load extra life image - get path relative to executable
+    wchar_t exePath[MAX_PATH];
+    GetModuleFileNameW(NULL, exePath, MAX_PATH);
+    std::wstring exeDir(exePath);
+    size_t lastSlash = exeDir.find_last_of(L"\\/");
+    if (lastSlash != std::wstring::npos) {
+        exeDir = exeDir.substr(0, lastSlash);
+    }
+    
+    // Try loading from ../resources (since exe is in build folder)
+    std::wstring imagePath = exeDir + L"\\..\\resources\\extra_life.png";
+    extraLifeImage = Gdiplus::Image::FromFile(imagePath.c_str());
+    if (!extraLifeImage || extraLifeImage->GetLastStatus() != Ok) {
+        // Try loading from current directory
+        if (extraLifeImage) {
+            delete extraLifeImage;
+            extraLifeImage = nullptr;
+        }
+        extraLifeImage = Gdiplus::Image::FromFile(L"resources\\extra_life.png");
+        if (!extraLifeImage || extraLifeImage->GetLastStatus() != Ok) {
+            // Image failed to load, continue without it
+            if (extraLifeImage) {
+                delete extraLifeImage;
+                extraLifeImage = nullptr;
+            }
+        }
+    }
+    
     return true;
 }
 
 void Graphics_Engine::Shutdown() {
+    if (extraLifeImage) {
+        delete extraLifeImage;
+        extraLifeImage = nullptr;
+    }
     if (graphics) {
         delete graphics;
         graphics = nullptr;
@@ -389,22 +421,38 @@ void Graphics_Engine::DrawPowerUp(float x, float y, float size, int type) {
     
     Color color = powerUpColors[type];
     
-    // Draw glow effect (3 layers)
-    for (int i = 3; i > 0; i--) {
-        float glowSize = size * (1.0f + i * 0.3f);
-        int alpha = 60 / i; // Fade out as glow gets bigger
-        Color glowColor = Color(alpha, color.GetR(), color.GetG(), color.GetB());
-        SolidBrush glowBrush(glowColor);
-        graphics->FillEllipse(&glowBrush, x - glowSize/2, y - glowSize/2, glowSize, glowSize);
+    // Special rendering for Extra Life power-up with image
+    if (type == 2 && extraLifeImage) { // POWERUP_EXTRA_LIFE
+        // Draw glow effect
+        for (int i = 3; i > 0; i--) {
+            float glowSize = size * (1.0f + i * 0.3f);
+            int alpha = 60 / i;
+            Color glowColor = Color(alpha, 0, 255, 255); // Cyan glow
+            SolidBrush glowBrush(glowColor);
+            graphics->FillEllipse(&glowBrush, x - glowSize/2, y - glowSize/2, glowSize, glowSize);
+        }
+        
+        // Draw image
+        float imgSize = size * 1.2f; // Slightly larger than the circle
+        graphics->DrawImage(extraLifeImage, x - imgSize/2, y - imgSize/2, imgSize, imgSize);
+    } else {
+        // Draw glow effect (3 layers)
+        for (int i = 3; i > 0; i--) {
+            float glowSize = size * (1.0f + i * 0.3f);
+            int alpha = 60 / i; // Fade out as glow gets bigger
+            Color glowColor = Color(alpha, color.GetR(), color.GetG(), color.GetB());
+            SolidBrush glowBrush(glowColor);
+            graphics->FillEllipse(&glowBrush, x - glowSize/2, y - glowSize/2, glowSize, glowSize);
+        }
+        
+        // Draw main power-up circle
+        SolidBrush brush(color);
+        graphics->FillEllipse(&brush, x - size/2, y - size/2, size, size);
+        
+        // Draw border
+        Pen borderPen(Color(255, 255, 255, 255), 2.0f);
+        graphics->DrawEllipse(&borderPen, x - size/2, y - size/2, size, size);
     }
-    
-    // Draw main power-up circle
-    SolidBrush brush(color);
-    graphics->FillEllipse(&brush, x - size/2, y - size/2, size, size);
-    
-    // Draw border
-    Pen borderPen(Color(255, 255, 255, 255), 2.0f);
-    graphics->DrawEllipse(&borderPen, x - size/2, y - size/2, size, size);
     
     // Draw power-up name below the circle
     FontFamily fontFamily(L"Arial");
