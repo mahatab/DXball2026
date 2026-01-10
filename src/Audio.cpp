@@ -32,6 +32,12 @@ void Audio::PlayBrickHit() {
     Beep(800, 50);
 }
 
+void Audio::PlayBombBlast() {
+    if (!enabled) return;
+    // Lower frequency explosion sound with longer duration
+    Beep(200, 80);
+}
+
 void Audio::PlayPaddleHit() {
     if (!enabled) return;
     Beep(600, 50);

@@ -24,7 +24,7 @@
 // Gameplay
 #define MAX_LIVES 5
 #define INITIAL_LIVES 3
-#define BALL_SPEED 5.0f
+#define BALL_SPEED 7.0f
 #define PADDLE_SPEED 8.0f
 
 // Levels

@@ -10,11 +10,12 @@ private:
     float size;
     int type;
     bool active;
+    float maxY;
     
 public:
     PowerUp();
     
-    void Initialize(float posX, float posY, int powerUpType);
+    void Initialize(float posX, float posY, int powerUpType, float maxHeight);
     void Update(float deltaTime);
     
     float GetX() const { return x; }

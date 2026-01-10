@@ -18,6 +18,7 @@ private:
     GdiplusStartupInput gdiplusStartupInput;
     ULONG_PTR gdiplusToken;
     int width, height;
+    float animationTime;
 
 public:
     Graphics_Engine();
@@ -28,6 +29,7 @@ public:
     void BeginDraw();
     void EndDraw(HDC hdc);
     void Clear(Color color);
+    void Update(float deltaTime);
     
     // Drawing functions
     void DrawRectangle(float x, float y, float width, float height, Color color, bool filled = true);

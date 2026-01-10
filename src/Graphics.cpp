@@ -1,12 +1,13 @@
 #include "Graphics.h"
 #include "resource.h"
 #include <algorithm>
+#include <cmath>
 
 #pragma comment(lib, "gdiplus.lib")
 
 Graphics_Engine::Graphics_Engine() 
     : hwnd(nullptr), hdcMem(nullptr), hbmMem(nullptr), hbmOld(nullptr), 
-      graphics(nullptr), gdiplusToken(0), width(0), height(0) {
+      graphics(nullptr), gdiplusToken(0), width(0), height(0), animationTime(0.0f) {
 }
 
 Graphics_Engine::~Graphics_Engine() {
@@ -68,6 +69,13 @@ void Graphics_Engine::Clear(Color color) {
     graphics->FillRectangle(&brush, 0, 0, width, height);
 }
 
+void Graphics_Engine::Update(float deltaTime) {
+    animationTime += deltaTime;
+    if (animationTime > 100.0f) {
+        animationTime = 0.0f;
+    }
+}
+
 void Graphics_Engine::DrawRectangle(float x, float y, float w, float h, Color color, bool filled) {
     if (filled) {
         SolidBrush brush(color);
@@ -117,7 +125,7 @@ void Graphics_Engine::DrawBrick(float x, float y, float w, float h, int type, in
         Color(255, 255, 180, 80),    // DOUBLE (orange)
         Color(255, 255, 80, 80),     // TRIPLE (red)
         Color(255, 100, 100, 100),   // INDESTRUCTIBLE (gray)
-        Color(255, 255, 100, 255),   // EXPLOSIVE (purple)
+        Color(255, 255, 140, 0),     // EXPLOSIVE (orange glow)
         Color(255, 80, 255, 80)      // POWERUP (green) - default
     };
     
@@ -149,6 +157,34 @@ void Graphics_Engine::DrawBrick(float x, float y, float w, float h, int type, in
         Color(255, 200, 200, 255)    // 23: LIGHTNING (light purple)
     };
     
+    // Power-up names
+    const wchar_t* powerUpNames[] = {
+        L"None",
+        L"Kill",
+        L"Life",
+        L"Warp",
+        L"x2",
+        L"Thru",
+        L"Fire",
+        L"Fast",
+        L"Slow",
+        L"Shrink",
+        L"Mega",
+        L"Split",
+        L"x8",
+        L"Grav",
+        L"Grab",
+        L"Laser",
+        L"Big",
+        L"Small",
+        L"Tiny",
+        L"Fall",
+        L"Zap",
+        L"Boom+",
+        L"BOOM",
+        L"Zap"
+    };
+    
     if (type < 0 || type >= 7) type = 1;
     
     Color mainColor = colors[type];
@@ -156,6 +192,29 @@ void Graphics_Engine::DrawBrick(float x, float y, float w, float h, int type, in
     // Use power-up specific color for BRICK_POWERUP type
     if (type == BRICK_POWERUP && powerUpType > 0 && powerUpType < 24) {
         mainColor = powerUpColors[powerUpType];
+    }
+    
+    // Draw animated glow effect for explosive bricks
+    if (type == BRICK_EXPLOSIVE) {
+        // Pulsing animation using sine wave
+        float pulseIntensity = (sin(animationTime * 5.0f) + 1.0f) / 2.0f;
+        
+        for (int i = 3; i > 0; i--) {
+            float glowExpand = i * (3.0f + pulseIntensity * 2.0f);
+            int baseAlpha = 40 / i;
+            int alpha = (int)(baseAlpha * (0.7f + pulseIntensity * 0.3f));
+            Color glowColor = Color(alpha, 255, (int)(140 + pulseIntensity * 60), 0);
+            SolidBrush glowBrush(glowColor);
+            graphics->FillRectangle(&glowBrush, x - glowExpand, y - glowExpand, 
+                                   w + glowExpand * 2, h + glowExpand * 2);
+        }
+        
+        // Make the brick itself pulse
+        int pulseBoost = (int)(pulseIntensity * 40);
+        mainColor = Color(255, 
+            (std::min)(255, (int)mainColor.GetR() + pulseBoost),
+            (std::min)(255, (int)mainColor.GetG() + pulseBoost),
+            (int)mainColor.GetB());
     }
     
     Color darkColor = Color(255, 
@@ -175,6 +234,25 @@ void Graphics_Engine::DrawBrick(float x, float y, float w, float h, int type, in
     Pen highlightPen(Color(150, 255, 255, 255), 2.0f);
     graphics->DrawLine(&highlightPen, x + 2, y + 2, x + w - 2, y + 2);
     graphics->DrawLine(&highlightPen, x + 2, y + 2, x + 2, y + h - 2);
+    
+    // Draw power-up name on brick (only for power-up bricks)
+    if (type == BRICK_POWERUP && powerUpType > 0 && powerUpType < 24) {
+        FontFamily fontFamily(L"Arial");
+        Gdiplus::Font font(&fontFamily, 9, FontStyleBold, UnitPixel);
+        
+        // Shadow
+        SolidBrush shadowBrush(Color(150, 0, 0, 0));
+        RectF shadowRect(x + 1, y + h/2 - 5 + 1, w, 12);
+        StringFormat format;
+        format.SetAlignment(StringAlignmentCenter);
+        format.SetLineAlignment(StringAlignmentCenter);
+        graphics->DrawString(powerUpNames[powerUpType], -1, &font, shadowRect, &format, &shadowBrush);
+        
+        // Text
+        SolidBrush textBrush(Color(255, 255, 255, 255));
+        RectF textRect(x, y + h/2 - 5, w, 12);
+        graphics->DrawString(powerUpNames[powerUpType], -1, &font, textRect, &format, &textBrush);
+    }
     
     // Draw hits indicator for multi-hit bricks
     if (type == 2 || type == 3) {
@@ -228,39 +306,99 @@ void Graphics_Engine::DrawBall(float x, float y, float radius) {
 }
 
 void Graphics_Engine::DrawPowerUp(float x, float y, float size, int type) {
-    Color colors[] = {
-        Color(255, 200, 200, 200),   // NONE
-        Color(255, 100, 200, 100),   // EXPAND
-        Color(255, 200, 100, 100),   // SHRINK
-        Color(255, 255, 255, 100),   // MULTIBALL
-        Color(255, 255, 50, 50),     // LASER
-        Color(255, 100, 100, 255),   // CATCH
-        Color(255, 100, 255, 255),   // SLOW
-        Color(255, 255, 100, 255),   // FAST
-        Color(255, 255, 215, 0),     // EXTRALIFE
-        Color(255, 200, 100, 255)    // RANDOM
+    // Power-up colors matching the brick colors
+    Color powerUpColors[] = {
+        Color(255, 200, 200, 200),   // 0: NONE
+        Color(255, 150, 0, 0),       // 1: KILL_PADDLE (dark red)
+        Color(255, 0, 255, 100),     // 2: EXTRA_LIFE (cyan)
+        Color(255, 255, 0, 255),     // 3: LEVEL_WARP (magenta)
+        Color(255, 255, 215, 0),     // 4: DOUBLE_POINTS (gold)
+        Color(255, 100, 255, 255),   // 5: BRICK_THRU (light blue)
+        Color(255, 255, 69, 0),      // 6: FIREBALL (orange-red)
+        Color(255, 255, 100, 100),   // 7: FAST_BALL (light red)
+        Color(255, 100, 100, 255),   // 8: SLOW_BALL (light blue)
+        Color(255, 200, 150, 255),   // 9: SHRINK_BALL (lavender)
+        Color(255, 0, 255, 0),       // 10: MEGA_BALL (lime)
+        Color(255, 255, 255, 100),   // 11: SPLIT_BALL (light yellow)
+        Color(255, 255, 200, 0),     // 12: EIGHT_BALLS (orange)
+        Color(255, 128, 0, 128),     // 13: GRAVITY_BALL (purple)
+        Color(255, 0, 200, 100),     // 14: GRAB_PADDLE (teal)
+        Color(255, 255, 0, 0),       // 15: LASER_PADDLE (red)
+        Color(255, 50, 255, 50),     // 16: EXPAND_PADDLE (bright green)
+        Color(255, 255, 150, 150),   // 17: SHRINK_PADDLE (pink)
+        Color(255, 150, 100, 100),   // 18: SUPER_SHRINK (dull red)
+        Color(255, 100, 50, 150),    // 19: FALLING_BRICKS (purple-brown)
+        Color(255, 255, 255, 255),   // 20: ZAP_BRICKS (white)
+        Color(255, 200, 100, 255),   // 21: EXPAND_EXPLODING (violet)
+        Color(255, 255, 50, 50),     // 22: EXPLODE (bright red)
+        Color(255, 200, 200, 255)    // 23: LIGHTNING (light purple)
     };
     
-    if (type < 0 || type >= 10) type = 0;
+    // Power-up names
+    const wchar_t* powerUpNames[] = {
+        L"None",
+        L"Kill Paddle",
+        L"Extra Life",
+        L"Level Warp",
+        L"Double Points",
+        L"Brick Thru",
+        L"Fireball",
+        L"Fast Ball",
+        L"Slow Ball",
+        L"Shrink Ball",
+        L"Mega Ball",
+        L"Split Ball",
+        L"Eight Balls",
+        L"Gravity Ball",
+        L"Grab Paddle",
+        L"Laser Paddle",
+        L"Expand Paddle",
+        L"Shrink Paddle",
+        L"Super Shrink",
+        L"Falling Bricks",
+        L"Zap Bricks",
+        L"Expand Exploding",
+        L"Explode",
+        L"Lightning"
+    };
     
-    SolidBrush brush(colors[type]);
+    if (type < 0 || type >= 24) type = 0;
+    
+    Color color = powerUpColors[type];
+    
+    // Draw glow effect (3 layers)
+    for (int i = 3; i > 0; i--) {
+        float glowSize = size * (1.0f + i * 0.3f);
+        int alpha = 60 / i; // Fade out as glow gets bigger
+        Color glowColor = Color(alpha, color.GetR(), color.GetG(), color.GetB());
+        SolidBrush glowBrush(glowColor);
+        graphics->FillEllipse(&glowBrush, x - glowSize/2, y - glowSize/2, glowSize, glowSize);
+    }
+    
+    // Draw main power-up circle
+    SolidBrush brush(color);
     graphics->FillEllipse(&brush, x - size/2, y - size/2, size, size);
     
+    // Draw border
     Pen borderPen(Color(255, 255, 255, 255), 2.0f);
     graphics->DrawEllipse(&borderPen, x - size/2, y - size/2, size, size);
     
-    // Draw power-up symbol
+    // Draw power-up name below the circle
     FontFamily fontFamily(L"Arial");
-    Gdiplus::Font font(&fontFamily, size * 0.5f, FontStyleBold, UnitPixel);
-    SolidBrush textBrush(Color(255, 255, 255, 255));
+    Gdiplus::Font font(&fontFamily, 10, FontStyleBold, UnitPixel);
     
-    const wchar_t* symbols[] = {L"?", L"E", L"S", L"M", L"L", L"C", L"<", L">", L"+", L"?"};
-    
-    RectF layoutRect(x - size/2, y - size/2, size, size);
+    // Draw shadow for text
+    SolidBrush shadowBrush(Color(150, 0, 0, 0));
+    RectF shadowRect(x - 40, y + size/2 + 3, 80, 15);
     StringFormat format;
     format.SetAlignment(StringAlignmentCenter);
-    format.SetLineAlignment(StringAlignmentCenter);
-    graphics->DrawString(symbols[type], -1, &font, layoutRect, &format, &textBrush);
+    format.SetLineAlignment(StringAlignmentNear);
+    graphics->DrawString(powerUpNames[type], -1, &font, shadowRect, &format, &shadowBrush);
+    
+    // Draw text
+    SolidBrush textBrush(Color(255, 255, 255, 255));
+    RectF textRect(x - 40, y + size/2 + 2, 80, 15);
+    graphics->DrawString(powerUpNames[type], -1, &font, textRect, &format, &textBrush);
 }
 
 void Graphics_Engine::DrawParticle(float x, float y, float size, Color color, float alpha) {

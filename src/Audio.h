@@ -17,6 +17,7 @@ public:
     
     void PlaySound(const std::string& soundName);
     void PlayBrickHit();
+    void PlayBombBlast();
     void PlayPaddleHit();
     void PlayPowerUp();
     void PlayLevelComplete();

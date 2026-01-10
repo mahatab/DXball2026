@@ -40,6 +40,9 @@ void Game::Shutdown() {
 }
 
 void Game::Update(float deltaTime) {
+    // Update graphics animation time
+    graphics->Update(deltaTime);
+    
     switch (state) {
         case STATE_MENU:
             UpdateMenu(deltaTime);
@@ -244,40 +247,55 @@ void Game::UpdateGameOver(float deltaTime) {
 }
 
 void Game::RenderMenu() {
-    // Draw title
-    graphics->DrawText(L"DX-BALL 2026", 250, 100, 48, Color(255, 100, 200, 255));
+    // Draw title - centered based on game width
+    float centerX = gameWidth / 2.0f - 150;
+    graphics->DrawText(L"DX-BALL 2026", centerX, 100, 48, Color(255, 100, 200, 255));
     
     int selected = menu.GetSelectedOption();
     
     // Special rendering for level select menu
     if (menu.GetCurrentMenu() == MENU_LEVEL_SELECT) {
-        // Draw "Level Select" subtitle
-        graphics->DrawText(L"Level Select", 300, 180, 32, Color(255, 150, 200, 255));
+        // Draw "Level Select" subtitle - centered
+        float subtitleX = gameWidth / 2.0f - 100;
+        graphics->DrawText(L"Level Select", subtitleX, 180, 32, Color(255, 150, 200, 255));
         
         if (selected == menu.GetMaxLevels()) {
-            // "Back" option selected
-            graphics->DrawRectangle(250, 280, 300, 80, Color(150, 100, 150, 255));
-            graphics->DrawText(L"< Back >", 330, 300, 36, Color(255, 255, 255, 255));
+            // "Back" option selected - centered
+            float boxX = gameWidth / 2.0f - 150;
+            float textX = gameWidth / 2.0f - 70;
+            graphics->DrawRectangle(boxX, 280, 300, 80, Color(150, 100, 150, 255));
+            graphics->DrawText(L"< Back >", textX, 300, 36, Color(255, 255, 255, 255));
         } else {
-            // Level selected - show with left/right arrows
+            // Level selected - show with left/right arrows - centered
             std::wstring levelText = L"Level " + std::to_wstring(selected + 1);
             
-            // Draw large level number box
-            graphics->DrawRectangle(250, 250, 300, 120, Color(150, 100, 150, 255));
-            graphics->DrawText(levelText, 290, 280, 48, Color(255, 255, 255, 255));
+            // Draw large level number box - centered
+            float boxX = gameWidth / 2.0f - 150;
+            float textX = gameWidth / 2.0f - 110;
+            float leftArrowX = boxX - 50;
+            float rightArrowX = boxX + 330;
+            
+            graphics->DrawRectangle(boxX, 250, 300, 120, Color(150, 100, 150, 255));
+            graphics->DrawText(levelText, textX, 280, 48, Color(255, 255, 255, 255));
             
             // Draw navigation arrows
-            graphics->DrawText(L"<", 200, 280, 48, Color(255, 255, 255, 200));
-            graphics->DrawText(L">", 580, 280, 48, Color(255, 255, 255, 200));
+            graphics->DrawText(L"<", leftArrowX, 280, 48, Color(255, 255, 255, 200));
+            graphics->DrawText(L">", rightArrowX, 280, 48, Color(255, 255, 255, 200));
         }
         
-        // Draw controls hint
-        graphics->DrawText(L"Use Arrow Keys or W/S to Navigate", 200, 420, 18, Color(255, 150, 150, 150));
-        graphics->DrawText(L"Press ENTER or SPACE to Select", 210, 445, 18, Color(255, 150, 150, 150));
-        graphics->DrawText(L"Press ESC to go Back", 260, 470, 18, Color(255, 150, 150, 150));
+        // Draw controls hint - centered
+        float hintX1 = gameWidth / 2.0f - 200;
+        float hintX2 = gameWidth / 2.0f - 190;
+        float hintX3 = gameWidth / 2.0f - 140;
+        graphics->DrawText(L"Use Arrow Keys or W/S to Navigate", hintX1, 420, 18, Color(255, 150, 150, 150));
+        graphics->DrawText(L"Press ENTER or SPACE to Select", hintX2, 445, 18, Color(255, 150, 150, 150));
+        graphics->DrawText(L"Press ESC to go Back", hintX3, 470, 18, Color(255, 150, 150, 150));
     } else {
         // Normal menu rendering for main/options menus
         const auto& options = menu.GetCurrentOptions();
+        
+        float menuX = gameWidth / 2.0f - 200;
+        float menuWidth = 400;
         
         for (size_t i = 0; i < options.size(); i++) {
             Color color = (i == selected) ? Color(255, 255, 255, 255) : Color(255, 180, 180, 180);
@@ -286,21 +304,24 @@ void Game::RenderMenu() {
             float y = 250 + i * 40;
             if (i == selected) {
                 // Highlight selected option
-                graphics->DrawRectangle(200, y - 5, 400, 35, Color(150, 100, 150, 255));
+                graphics->DrawRectangle(menuX, y - 5, menuWidth, 35, Color(150, 100, 150, 255));
                 // Draw selector arrow
-                graphics->DrawText(L">", 180, y, 24, Color(255, 255, 255, 100));
+                graphics->DrawText(L">", menuX - 20, y, 24, Color(255, 255, 255, 100));
             }
-            graphics->DrawText(wtext, 220, y, 24, color);
+            graphics->DrawText(wtext, menuX + 20, y, 24, color);
         }
         
-        // Draw controls hint
-        graphics->DrawText(L"Use Arrow Keys or W/S to Navigate", 200, 450, 18, Color(255, 150, 150, 150));
-        graphics->DrawText(L"Press ENTER or SPACE to Select", 210, 475, 18, Color(255, 150, 150, 150));
+        // Draw controls hint - centered
+        float hintX1 = gameWidth / 2.0f - 200;
+        float hintX2 = gameWidth / 2.0f - 190;
+        graphics->DrawText(L"Use Arrow Keys or W/S to Navigate", hintX1, 450, 18, Color(255, 150, 150, 150));
+        graphics->DrawText(L"Press ENTER or SPACE to Select", hintX2, 475, 18, Color(255, 150, 150, 150));
     }
     
-    // Draw high score
+    // Draw high score - centered
     std::wstring hsText = L"High Score: " + std::to_wstring(highScore);
-    graphics->DrawText(hsText, 300, 520, 20, Color(255, 255, 215, 0));
+    float hsX = gameWidth / 2.0f - 100;
+    graphics->DrawText(hsText, hsX, 520, 20, Color(255, 255, 215, 0));
 }
 
 void Game::RenderPlaying() {
@@ -435,7 +456,7 @@ void Game::CheckCollisions() {
         // Brick collision
         for (auto& brick : level.GetBricks()) {
             if (!brick.IsDestroyed() && CheckBallBrickCollision(ball, brick)) {
-                audio->PlayBrickHit();
+                audio->PlayBombBlast();
                 
                 if (brick.Hit()) {
                     // Brick destroyed
@@ -454,19 +475,36 @@ void Game::CheckCollisions() {
                     
                     // Explosive brick
                     if (brick.GetType() == BRICK_EXPLOSIVE) {
-                        // Destroy nearby bricks
+                        // Big explosion effect
                         float ex = brick.GetX() + brick.GetWidth() / 2;
                         float ey = brick.GetY() + brick.GetHeight() / 2;
                         
+                        // Create large explosion particles
+                        CreateExplosion(ex, ey, Color(255, 255, 140, 0));
+                        CreateExplosion(ex - 30, ey, Color(255, 255, 100, 0));
+                        CreateExplosion(ex + 30, ey, Color(255, 255, 100, 0));
+                        CreateExplosion(ex, ey - 30, Color(255, 255, 100, 0));
+                        CreateExplosion(ex, ey + 30, Color(255, 255, 100, 0));
+                        
+                        // Destroy nearby bricks in blast radius
                         for (auto& nearby : level.GetBricks()) {
                             if (!nearby.IsDestroyed() && !nearby.IsIndestructible()) {
                                 float nx = nearby.GetX() + nearby.GetWidth() / 2;
                                 float ny = nearby.GetY() + nearby.GetHeight() / 2;
                                 float dist = sqrt((nx - ex) * (nx - ex) + (ny - ey) * (ny - ey));
                                 
-                                if (dist < 100) {
+                                // Larger blast radius for better dynamite effect
+                                if (dist < 120) {
                                     nearby.Destroy();
                                     score += 5;
+                                    
+                                    // Create explosion for each destroyed brick
+                                    CreateExplosion(nx, ny, Color(255, 255, 150, 100));
+                                    
+                                    // Spawn power-up if nearby brick had one
+                                    if (nearby.GetPowerUpType() != POWERUP_NONE) {
+                                        SpawnPowerUp(nx, ny, nearby.GetPowerUpType());
+                                    }
                                 }
                             }
                         }
@@ -766,7 +804,7 @@ void Game::ApplyPowerUp(int type) {
             break;
             
         case POWERUP_EXPAND_EXPLODING:
-            // Expand explosive bricks by one in each direction
+            // Convert adjacent bricks to explosive
             {
                 std::vector<Brick>& bricks = level.GetBricks();
                 std::vector<int> explosiveIndices;
@@ -778,8 +816,29 @@ void Game::ApplyPowerUp(int type) {
                     }
                 }
                 
-                // Expand adjacent bricks
-                // (This would require grid-based level system - simplified here)
+                // For each explosive brick, convert nearby bricks to explosive
+                for (int idx : explosiveIndices) {
+                    float ex = bricks[idx].GetX() + bricks[idx].GetWidth() / 2;
+                    float ey = bricks[idx].GetY() + bricks[idx].GetHeight() / 2;
+                    
+                    for (size_t j = 0; j < bricks.size(); j++) {
+                        if (j != (size_t)idx && !bricks[j].IsDestroyed() && 
+                            bricks[j].GetType() != BRICK_INDESTRUCTIBLE &&
+                            bricks[j].GetType() != BRICK_EXPLOSIVE) {
+                            
+                            float bx = bricks[j].GetX() + bricks[j].GetWidth() / 2;
+                            float by = bricks[j].GetY() + bricks[j].GetHeight() / 2;
+                            float dist = sqrt((bx - ex) * (bx - ex) + (by - ey) * (by - ey));
+                            
+                            // Convert adjacent bricks (within 80 pixels)
+                            if (dist < 80) {
+                                bricks[j].Initialize(bricks[j].GetX(), bricks[j].GetY(),
+                                                   bricks[j].GetWidth(), bricks[j].GetHeight(),
+                                                   BRICK_EXPLOSIVE);
+                            }
+                        }
+                    }
+                }
             }
             break;
             
@@ -836,7 +895,7 @@ void Game::CreateExplosion(float x, float y, Color color) {
 
 void Game::SpawnPowerUp(float x, float y, int type) {
     PowerUp powerUp;
-    powerUp.Initialize(x, y, type);
+    powerUp.Initialize(x, y, type, gameHeight);
     powerUps.push_back(powerUp);
 }
 

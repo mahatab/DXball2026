@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <cstring>
+#include <vector>
 
 Level::Level() : levelNumber(0), totalBricks(0), destructibleBricks(0), gameWidth(800), gameHeight(600) {
     srand((unsigned)time(nullptr));
@@ -70,7 +71,7 @@ void Level::GenerateLevel(int number) {
         }
     }
     
-    // Add all 27 power-ups systematically - one of each type per level
+    // Randomly distribute power-ups across the game board
     int allPowerUps[] = {
         POWERUP_KILL_PADDLE, POWERUP_EXTRA_LIFE, POWERUP_LEVEL_WARP, POWERUP_DOUBLE_POINTS,
         POWERUP_BRICK_THRU, POWERUP_FIREBALL, POWERUP_FAST_BALL, POWERUP_SLOW_BALL,
@@ -80,23 +81,59 @@ void Level::GenerateLevel(int number) {
         POWERUP_EXPAND_EXPLODING, POWERUP_EXPLODE, POWERUP_LIGHTNING
     };
     
-    int totalPowerUps = 23; // Total unique power-ups
-    int powerUpsAdded = 0;
+    int totalPowerUpTypes = 23;
     
-    // Ensure we have enough bricks
-    if ((int)bricks.size() >= totalPowerUps) {
-        // Assign one brick per power-up type
-        for (int i = 0; i < totalPowerUps; i++) {
-            // Find a standard brick that hasn't been converted yet
-            for (size_t j = 0; j < bricks.size(); j++) {
-                if (bricks[j].GetType() == BRICK_STANDARD && bricks[j].GetPowerUpType() == POWERUP_NONE) {
-                    bricks[j].Initialize(bricks[j].GetX(), bricks[j].GetY(), 
-                                       bricks[j].GetWidth(), bricks[j].GetHeight(), 
-                                       BRICK_POWERUP, allPowerUps[i]);
-                    powerUpsAdded++;
-                    break;
-                }
+    // Add explosive (dynamite) bricks - 10-15% of bricks
+    if (bricks.size() > 0) {
+        int explosiveCount = (int)(bricks.size() * 0.12f); // 12% explosive
+        if (explosiveCount < 2) explosiveCount = 2; // Minimum 2
+        
+        std::vector<int> availableForExplosive;
+        for (size_t i = 0; i < bricks.size(); i++) {
+            if (bricks[i].GetType() == BRICK_STANDARD) {
+                availableForExplosive.push_back(i);
             }
+        }
+        
+        for (int i = 0; i < explosiveCount && !availableForExplosive.empty(); i++) {
+            int randomIndex = rand() % availableForExplosive.size();
+            int brickIndex = availableForExplosive[randomIndex];
+            availableForExplosive.erase(availableForExplosive.begin() + randomIndex);
+            
+            bricks[brickIndex].Initialize(bricks[brickIndex].GetX(), bricks[brickIndex].GetY(), 
+                                        bricks[brickIndex].GetWidth(), bricks[brickIndex].GetHeight(), 
+                                        BRICK_EXPLOSIVE);
+        }
+    }
+    
+    // Randomly distribute power-ups - 20-30% of bricks should have power-ups
+    if (bricks.size() > 0) {
+        int powerUpCount = (int)(bricks.size() * 0.25f); // 25% of bricks have power-ups
+        if (powerUpCount < 5) powerUpCount = 5; // Minimum 5 power-ups
+        if (powerUpCount > (int)bricks.size()) powerUpCount = (int)bricks.size();
+        
+        // Create a list of available brick indices
+        std::vector<int> availableBricks;
+        for (size_t i = 0; i < bricks.size(); i++) {
+            if (bricks[i].GetType() == BRICK_STANDARD) {
+                availableBricks.push_back(i);
+            }
+        }
+        
+        // Randomly assign power-ups to bricks
+        for (int i = 0; i < powerUpCount && !availableBricks.empty(); i++) {
+            int randomIndex = rand() % availableBricks.size();
+            int brickIndex = availableBricks[randomIndex];
+            
+            // Remove this brick from available list
+            availableBricks.erase(availableBricks.begin() + randomIndex);
+            
+            // Assign a random power-up type
+            int powerUpType = allPowerUps[rand() % totalPowerUpTypes];
+            
+            bricks[brickIndex].Initialize(bricks[brickIndex].GetX(), bricks[brickIndex].GetY(), 
+                                        bricks[brickIndex].GetWidth(), bricks[brickIndex].GetHeight(), 
+                                        BRICK_POWERUP, powerUpType);
         }
     }
 }
