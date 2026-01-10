@@ -21,6 +21,7 @@ public:
     void SetGameDimensions(float width, float height);
     void LoadLevel(int number);
     void GenerateLevel(int number);
+    void CreateDebugLevel(int powerUpType);
     void Clear();
     
     std::vector<Brick>& GetBricks() { return bricks; }

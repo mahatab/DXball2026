@@ -39,7 +39,7 @@ public:
     void DrawGradientRect(float x, float y, float width, float height, Color color1, Color color2);
     void DrawBrick(float x, float y, float width, float height, int type, int hits, int powerUpType = 0);
     void DrawPaddle(float x, float y, float width, float height, bool hasLaser);
-    void DrawBall(float x, float y, float radius);
+    void DrawBall(float x, float y, float radius, bool isFireball = false, bool isBrickThru = false, bool isGravity = false);
     void DrawPowerUp(float x, float y, float size, int type);
     void DrawParticle(float x, float y, float size, Color color, float alpha);
     

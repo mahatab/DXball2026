@@ -9,6 +9,7 @@ enum MenuState {
     MENU_LEVEL_SELECT,
     MENU_HIGH_SCORES,
     MENU_OPTIONS,
+    MENU_DEBUG,
     MENU_NONE
 };
 
@@ -19,6 +20,7 @@ private:
     std::vector<std::string> mainMenuOptions;
     std::vector<std::string> levelSelectOptions;
     std::vector<std::string> optionsMenuOptions;
+    std::vector<std::string> debugMenuOptions;
     int maxLevels;
     
 public:

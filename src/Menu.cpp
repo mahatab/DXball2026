@@ -10,6 +10,7 @@ void Menu::Initialize() {
         "Level Select",
         "High Scores",
         "Options",
+        "Debug Power-ups",
         "Exit"
     };
     
@@ -25,6 +26,34 @@ void Menu::Initialize() {
         "1280x800",
         "1600x900",
         "1920x1080",
+        "Back"
+    };
+    
+    // Debug menu for testing power-ups
+    debugMenuOptions = {
+        "Kill Paddle",
+        "Extra Life",
+        "Level Warp",
+        "Double Points",
+        "Brick Thru",
+        "Fireball",
+        "Fast Ball",
+        "Slow Ball",
+        "Shrink Ball",
+        "Mega Ball",
+        "Split Ball",
+        "Eight Balls",
+        "Gravity Ball",
+        "Grab Paddle",
+        "Laser Paddle",
+        "Expand Paddle",
+        "Shrink Paddle",
+        "Super Shrink",
+        "Falling Bricks",
+        "Zap Bricks",
+        "Expand Exploding",
+        "Explode",
+        "Lightning",
         "Back"
     };
     
@@ -93,6 +122,8 @@ const std::vector<std::string>& Menu::GetCurrentOptions() const {
             return levelSelectOptions;
         case MENU_OPTIONS:
             return optionsMenuOptions;
+        case MENU_DEBUG:
+            return debugMenuOptions;
         default:
             return mainMenuOptions;
     }

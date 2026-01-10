@@ -121,9 +121,35 @@ void Game::UpdateMenu(float deltaTime) {
                 case 3: // Options
                     menu.SetMenu(MENU_OPTIONS);
                     break;
-                case 4: // Exit
+                case 4: // Debug Power-ups
+                    menu.SetMenu(MENU_DEBUG);
+                    break;
+                case 5: // Exit
                     PostMessage(hwnd, WM_CLOSE, 0, 0);
                     break;
+            }
+        } else if (menu.GetCurrentMenu() == MENU_DEBUG) {
+            if (selected == 23) { // Back option
+                menu.Back();
+            } else {
+                // Start debug level with selected power-up (1-23 maps to POWERUP_KILL_PADDLE through POWERUP_LIGHTNING)
+                lives = INITIAL_LIVES;
+                score = 0;
+                state = STATE_PLAYING;
+                currentLevel = 0; // Debug level
+                level.Clear();
+                level.SetGameDimensions(gameWidth, gameHeight);
+                level.CreateDebugLevel(selected + 1); // selected 0-22 maps to powerup types 1-23
+                ballLaunched = false;
+                balls.clear();
+                powerUps.clear();
+                particles.clear();
+                paddle.Initialize(gameWidth / 2.0f - 75, gameHeight - 30, 150, 15, gameWidth);
+                Ball ball;
+                ball.Initialize(paddle.GetX() + paddle.GetWidth() / 2, paddle.GetY() - 8, 8, BALL_SPEED, gameWidth, gameHeight);
+                ball.Catch(paddle.GetX(), paddle.GetWidth(), paddle.GetY());
+                balls.push_back(ball);
+                audio->PlaySound("start");
             }
         } else if (menu.GetCurrentMenu() == MENU_LEVEL_SELECT) {
             if (selected == MAX_LEVELS) { // Back option (index 50 for 50 levels)
@@ -290,6 +316,38 @@ void Game::RenderMenu() {
         graphics->DrawText(L"Use Arrow Keys or W/S to Navigate", hintX1, 420, 18, Color(255, 150, 150, 150));
         graphics->DrawText(L"Press ENTER or SPACE to Select", hintX2, 445, 18, Color(255, 150, 150, 150));
         graphics->DrawText(L"Press ESC to go Back", hintX3, 470, 18, Color(255, 150, 150, 150));
+    } else if (menu.GetCurrentMenu() == MENU_DEBUG) {
+        // Debug menu rendering - similar to options menu
+        float subtitleX = gameWidth / 2.0f - 150;
+        graphics->DrawText(L"Debug Power-up Test", subtitleX, 150, 32, Color(255, 150, 200, 255));
+        
+        const auto& options = menu.GetCurrentOptions();
+        float menuX = gameWidth / 2.0f - 200;
+        float menuWidth = 400;
+        
+        // Show 10 options at a time with scrolling
+        int startIdx = (selected / 10) * 10;
+        int endIdx = (startIdx + 10 < (int)options.size()) ? (startIdx + 10) : (int)options.size();
+        
+        for (int i = startIdx; i < endIdx; i++) {
+            Color color = (i == selected) ? Color(255, 255, 255, 255) : Color(255, 180, 180, 180);
+            std::wstring wtext(options[i].begin(), options[i].end());
+            
+            float y = 200 + (i - startIdx) * 30;
+            if (i == selected) {
+                graphics->DrawRectangle(menuX, y - 3, menuWidth, 28, Color(150, 100, 150, 255));
+                graphics->DrawText(L">", menuX - 20, y, 20, Color(255, 255, 255, 100));
+            }
+            graphics->DrawText(wtext, menuX + 20, y, 20, color);
+        }
+        
+        // Draw page indicator
+        float pageX = gameWidth / 2.0f - 80;
+        std::wstring pageText = L"Page " + std::to_wstring((selected / 10) + 1) + L" of 3";
+        graphics->DrawText(pageText, pageX, 520, 16, Color(255, 150, 150, 150));
+        
+        float hintX = gameWidth / 2.0f - 200;
+        graphics->DrawText(L"Select a power-up to test it", hintX, 540, 16, Color(255, 150, 150, 150));
     } else {
         // Normal menu rendering for main/options menus
         const auto& options = menu.GetCurrentOptions();
@@ -340,7 +398,8 @@ void Game::RenderPlaying() {
     // Draw balls
     for (const auto& ball : balls) {
         if (ball.IsActive()) {
-            graphics->DrawBall(ball.GetX(), ball.GetY(), ball.GetRadius());
+            graphics->DrawBall(ball.GetX(), ball.GetY(), ball.GetRadius(), 
+                             ball.IsFireball(), ball.IsBrickThru(), ball.IsGravityBall());
         }
     }
     
@@ -373,27 +432,37 @@ void Game::RenderPaused() {
 }
 
 void Game::RenderLevelComplete() {
-    graphics->DrawText(L"LEVEL COMPLETE!", 220, 250, 48, Color(255, 100, 255, 100));
+    // Center level complete message based on resolution
+    float titleX = gameWidth / 2.0f - 180;
+    float scoreX = gameWidth / 2.0f - 100;
+    graphics->DrawText(L"LEVEL COMPLETE!", titleX, 250, 48, Color(255, 100, 255, 100));
     
     std::wstring bonusText = L"Score: " + std::to_wstring(score);
-    graphics->DrawText(bonusText, 300, 320, 28, Color(255, 255, 255, 255));
+    graphics->DrawText(bonusText, scoreX, 320, 28, Color(255, 255, 255, 255));
 }
 
 void Game::RenderGameOver() {
+    // Center game over messages based on resolution
     if (state == STATE_WIN) {
-        graphics->DrawText(L"YOU WIN!", 270, 200, 56, Color(255, 255, 215, 0));
-        graphics->DrawText(L"All Levels Complete!", 230, 280, 32, Color(255, 100, 255, 100));
+        float winX = gameWidth / 2.0f - 130;
+        float completeX = gameWidth / 2.0f - 170;
+        graphics->DrawText(L"YOU WIN!", winX, 200, 56, Color(255, 255, 215, 0));
+        graphics->DrawText(L"All Levels Complete!", completeX, 280, 32, Color(255, 100, 255, 100));
     } else {
-        graphics->DrawText(L"GAME OVER", 250, 200, 56, Color(255, 255, 50, 50));
+        float gameOverX = gameWidth / 2.0f - 150;
+        graphics->DrawText(L"GAME OVER", gameOverX, 200, 56, Color(255, 255, 50, 50));
     }
     
     std::wstring scoreText = L"Final Score: " + std::to_wstring(score);
-    graphics->DrawText(scoreText, 270, 350, 28, Color(255, 255, 255, 255));
+    float scoreX = gameWidth / 2.0f - 130;
+    graphics->DrawText(scoreText, scoreX, 350, 28, Color(255, 255, 255, 255));
     
     std::wstring hsText = L"High Score: " + std::to_wstring(highScore);
-    graphics->DrawText(hsText, 280, 390, 24, Color(255, 255, 215, 0));
+    float hsX = gameWidth / 2.0f - 120;
+    graphics->DrawText(hsText, hsX, 390, 24, Color(255, 255, 215, 0));
     
-    graphics->DrawText(L"Press ENTER to Continue", 220, 450, 20, Color(255, 180, 180, 180));
+    float continueX = gameWidth / 2.0f - 180;
+    graphics->DrawText(L"Press ENTER to Continue", continueX, 450, 20, Color(255, 180, 180, 180));
 }
 
 void Game::RenderUI() {
@@ -458,6 +527,32 @@ void Game::CheckCollisions() {
             if (!brick.IsDestroyed() && CheckBallBrickCollision(ball, brick)) {
                 audio->PlayBombBlast();
                 
+                bool shouldBounce = true;
+                
+                // Fireball: destroy brick instantly without bouncing
+                if (ball.IsFireball()) {
+                    brick.Destroy();
+                    score += 10 * (brick.GetType() == BRICK_DOUBLE ? 2 : brick.GetType() == BRICK_TRIPLE ? 3 : 1);
+                    CreateExplosion(brick.GetX() + brick.GetWidth() / 2, 
+                                  brick.GetY() + brick.GetHeight() / 2,
+                                  Color(255, 255, 50, 0));
+                    
+                    if (brick.GetPowerUpType() != POWERUP_NONE) {
+                        SpawnPowerUp(brick.GetX() + brick.GetWidth() / 2,
+                                   brick.GetY() + brick.GetHeight() / 2,
+                                   brick.GetPowerUpType());
+                    }
+                    shouldBounce = false;
+                    continue; // Don't check regular hit
+                }
+                
+                // Brick-thru: damage brick but pass through without bouncing
+                if (ball.IsBrickThru()) {
+                    shouldBounce = false;
+                    // Still hit the brick normally
+                }
+                
+                // Regular brick hit
                 if (brick.Hit()) {
                     // Brick destroyed
                     score += 10 * (brick.GetType() == BRICK_DOUBLE ? 2 : brick.GetType() == BRICK_TRIPLE ? 3 : 1);
@@ -509,6 +604,11 @@ void Game::CheckCollisions() {
                             }
                         }
                     }
+                }
+                
+                // Bounce off brick if not brick-thru
+                if (!shouldBounce) {
+                    continue; // Skip bouncing for brick-thru and fireball
                 }
                 
                 break; // Only one brick per frame

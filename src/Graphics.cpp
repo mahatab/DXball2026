@@ -287,21 +287,44 @@ void Graphics_Engine::DrawPaddle(float x, float y, float w, float h, bool hasLas
     }
 }
 
-void Graphics_Engine::DrawBall(float x, float y, float radius) {
+void Graphics_Engine::DrawBall(float x, float y, float radius, bool isFireball, bool isBrickThru, bool isGravity) {
+    Color ballColor = Color(255, 255, 255, 255); // Default white
+    
+    // Change ball color based on power-up
+    if (isFireball) {
+        ballColor = Color(255, 255, 100, 0); // Orange fire
+    } else if (isBrickThru) {
+        ballColor = Color(255, 100, 200, 255); // Cyan
+    } else if (isGravity) {
+        ballColor = Color(255, 200, 100, 255); // Purple
+    }
+    
+    // Draw glow effect for special balls
+    if (isFireball || isBrickThru || isGravity) {
+        for (int i = 2; i > 0; i--) {
+            float glowRadius = radius * (1.0f + i * 0.3f);
+            int alpha = 60 / i;
+            Color glowColor = Color(alpha, ballColor.GetR(), ballColor.GetG(), ballColor.GetB());
+            SolidBrush glowBrush(glowColor);
+            graphics->FillEllipse(&glowBrush, x - glowRadius, y - glowRadius, glowRadius * 2.0f, glowRadius * 2.0f);
+        }
+    }
+    
     // Gradient ball
     GraphicsPath path;
     path.AddEllipse(x - radius, y - radius, radius * 2.0f, radius * 2.0f);
     
     PathGradientBrush brush(&path);
-    Color colors[] = {Color(255, 255, 255, 255)};
+    Color colors[] = {ballColor};
     int count = 1;
-    brush.SetCenterColor(Color(255, 255, 255, 255));
+    brush.SetCenterColor(ballColor);
     brush.SetSurroundColors(colors, &count);
     
     graphics->FillEllipse(&brush, x - radius, y - radius, radius * 2.0f, radius * 2.0f);
     
     // Shine effect
-    SolidBrush shineBrush(Color(180, 255, 255, 255));
+    Color shineColor = isFireball ? Color(180, 255, 200, 100) : Color(180, 255, 255, 255);
+    SolidBrush shineBrush(shineColor);
     graphics->FillEllipse(&shineBrush, x - radius * 0.5f, y - radius * 0.5f, radius * 0.8f, radius * 0.8f);
 }
 

@@ -1,0 +1,2 @@
+pip install requests
+download_steam_guide_images.py

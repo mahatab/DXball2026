@@ -144,6 +144,33 @@ void Level::Clear() {
     destructibleBricks = 0;
 }
 
+void Level::CreateDebugLevel(int powerUpType) {
+    Clear();
+    levelNumber = 0;
+    levelName = "Debug Level - Power-up Test";
+    
+    // Create a simple grid of bricks, all with the selected power-up
+    int cols = 13;
+    float margin = 40;
+    float spacing = 2;
+    float brickWidth = (gameWidth - 2 * margin - (cols - 1) * spacing) / cols;
+    float brickHeight = 20;
+    int rows = 8;
+    
+    for (int row = 0; row < rows; row++) {
+        for (int col = 0; col < cols; col++) {
+            Brick brick;
+            float x = margin + col * (brickWidth + spacing);
+            float y = 50 + row * (brickHeight + spacing);
+            // All bricks are power-up bricks with the specified power-up type
+            brick.Initialize(x, y, brickWidth, brickHeight, BRICK_POWERUP, powerUpType);
+            bricks.push_back(brick);
+            totalBricks++;
+            destructibleBricks++;
+        }
+    }
+}
+
 int Level::GetDestructibleBrickCount() const {
     int count = 0;
     for (const auto& brick : bricks) {
