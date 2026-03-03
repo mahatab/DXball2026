@@ -23,7 +23,6 @@ A full-featured clone of DX-Ball 2 brick breaker game built with Win32 API and G
 - **Enter** - Confirm selections
 
 ### Requirements
-
 - Windows 10/11
 - Visual Studio 2019+ or MinGW-w64
 - Windows SDK
